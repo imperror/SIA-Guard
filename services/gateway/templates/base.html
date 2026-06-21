@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}SIA-GUARD{% endblock %}</title>
+    <link rel="stylesheet" href="/static/sia.css" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231d6fc2' d='M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z'/%3E%3Cpath fill='white' d='M10.6 14.6l-2.3-2.3-1.4 1.4 3.7 3.7 6.5-6.5-1.4-1.4z'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#5ea4e8" d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z"/>
+          <path fill="#0b2545" d="M10.6 14.6l-2.3-2.3-1.4 1.4 3.7 3.7 6.5-6.5-1.4-1.4z"/>
+        </svg>
+        SIA-GUARD <span class="brand-sub">runtime gateway for AI agents</span>
+      </a>
+      <nav class="topnav">
+        <a href="/" {% if active == 'home' %}class="active"{% endif %}>Overview</a>
+        <a href="/connect" {% if active == 'connect' %}class="active"{% endif %}>Connect your agent</a>
+        <a href="/agent" {% if active == 'agent' %}class="active"{% endif %}>Demo agent</a>
+        <a href="/cases" {% if active == 'cases' %}class="active"{% endif %}>Demo cases</a>
+        <a href="/operator" {% if active == 'operator' %}class="active"{% endif %}>Operator console</a>
+        <a href="/ui" {% if active == 'events' %}class="active"{% endif %}>Events</a>
+      </nav>
+    </header>
+    {% block body %}{% endblock %}
+    <footer class="sitefoot">
+      SIA-GUARD &middot; stateful runtime security gateway for tool-using LLM agents &middot; local research prototype
+    </footer>
+    <script src="/static/sia.js"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

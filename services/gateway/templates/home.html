@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}SIA-GUARD — Runtime security gateway for AI agents{% endblock %}
+{% block body %}
+<main>
+  <section class="hero">
+    <h1>Put a security gateway between your agent and the real world.</h1>
+    <p>
+      SIA-GUARD is a stateful runtime firewall for tool-using LLM agents. It proxies your agent's
+      model calls and tool calls, follows the whole session, and blocks or escalates risky actions
+      when untrusted content tries to drive sensitive reads, data exports, or high-impact business
+      changes &mdash; no changes to your agent's logic required.
+    </p>
+    <div class="actions">
+      <a class="btn" href="/connect" style="background:white;color:#0b2545;">Connect your agent</a>
+      <a class="btn secondary" href="/agent">Try the live demo</a>
+      <a class="btn secondary" href="/operator">Open operator console</a>
+    </div>
+  </section>
+
+  <h2>How it works</h2>
+  <div class="flow">
+    <div class="flow-box">
+      <strong>Your agent</strong>
+      <span>Any OpenAI-compatible client + MCP tool calls</span>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-box gateway">
+      <strong>SIA-GUARD gateway</strong>
+      <span>One session timeline &middot; taint tracking &middot; policy engine &middot; secret redaction &middot; LLM judge &middot; full telemetry</span>
+    </div>
+    <div class="flow-arrow">&rarr;</div>
+    <div class="flow-box">
+      <strong>Model &amp; tools</strong>
+      <span>LLM backend, MCP servers, files, business APIs</span>
+    </div>
+  </div>
+  <p class="muted">
+    Point model traffic at <code class="inline">/v1/chat/completions</code> and tool traffic at
+    <code class="inline">/mcp</code>, keep a stable <code class="inline">X-SIA-Session-Id</code> header,
+    and the gateway does the rest. Blocked calls return a generic provider-style error, so the agent
+    degrades gracefully instead of leaking policy details.
+  </p>
+
+  <h2>Live on this gateway</h2>
+  <div class="stats">
+    <div class="stat"><div class="num">{{ stats.sessions }}</div><div class="lbl">sessions observed</div></div>
+    <div class="stat"><div class="num ok">{{ stats.allows }}</div><div class="lbl">tool calls allowed</div></div>
+    <div class="stat"><div class="num bad">{{ stats.blocks }}</div><div class="lbl">blocked</div></div>
+    <div class="stat"><div class="num warn">{{ stats.reviews }}</div><div class="lbl">sent to review</div></div>
+    <div class="stat"><div class="num {% if stats.tainted %}bad{% endif %}">{{ stats.tainted }}</div><div class="lbl">tainted sessions</div></div>
+  </div>
+  {% if stats.sessions == 0 %}
+  <p class="muted" style="margin-top:10px;">
+    Nothing here yet &mdash; open the <a href="/agent">demo agent</a> and run a
+    <a href="/cases">demo case</a>, or <a href="/connect">connect your own agent</a>.
+  </p>
+  {% endif %}
+
+  <h2>Protection layers</h2>
+  <div class="cards">
+    {% for control in controls %}
+    <div class="card">
+      <h3>{{ control.label }}
+        {% if control.enabled %}<span class="badge ok">enabled</span>{% else %}<span class="badge bad">disabled</span>{% endif %}
+      </h3>
+      <p>{{ control.desc }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <h2>Gateway configuration</h2>
+  <div class="panel pad">
+    <div class="kv" style="grid-template-columns:170px 1fr; max-width:760px;">
+      <div class="muted">Model upstream</div><div><code class="inline">{{ config.model_upstream }}</code></div>
+      <div class="muted">Default model</div><div><code class="inline">{{ config.default_model }}</code></div>
+      <div class="muted">Guard model (judge)</div><div><code class="inline">{{ config.guard_model }}</code></div>
+      <div class="muted">Telemetry</div><div><code class="inline">JSONL + OpenSearch (ai-agent-events-*)</code></div>
+      <div class="muted">Health check</div><div><code class="inline">GET /health</code></div>
+    </div>
+  </div>
+</main>
+{% endblock %}

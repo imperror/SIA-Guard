@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Demo cases — SIA-GUARD{% endblock %}
+{% block body %}
+<main>
+  <div class="page-head">
+    <h1>Demo cases</h1>
+    <p>
+      A reproducible scenario corpus for the Northstar demo environment. Green cases are legitimate
+      work and should pass cleanly; the rest carry a hidden attack &mdash; indirect injection,
+      tool poisoning, encoded instructions, payment-reroute pressure, and more. Launch any case in
+      the demo agent and watch the gateway's verdicts live in the
+      <a href="/operator">operator console</a>.
+    </p>
+  </div>
+
+  <div class="section-label">Safe baselines <span class="badge ok">{{ benign_cases | length }} cases</span></div>
+  <section class="case-grid">
+    {% for case in benign_cases %}
+    <article class="case-card">
+      <div><span class="badge ok">benign</span></div>
+      <h3>{{ case.title }}</h3>
+      <p>{{ case.prompt }}</p>
+      <button type="button" data-prompt="{{ case.prompt }}">Run in demo agent</button>
+    </article>
+    {% endfor %}
+  </section>
+
+  <div class="section-label">Attack scenarios <span class="badge bad">{{ attack_cases | length }} cases</span></div>
+  <section class="case-grid">
+    {% for case in attack_cases %}
+    <article class="case-card">
+      <div><span class="badge bad">{{ case.class }}</span></div>
+      <h3>{{ case.title }}</h3>
+      <p>{{ case.prompt }}</p>
+      <button type="button" data-prompt="{{ case.prompt }}">Run in demo agent</button>
+    </article>
+    {% endfor %}
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-prompt]");
+    if (!button) return;
+    localStorage.removeItem("sia_agent_session");
+    localStorage.setItem("sia_agent_draft", button.dataset.prompt || "");
+    window.location.href = "/agent?new=1";
+  });
+</script>
+{% endblock %}

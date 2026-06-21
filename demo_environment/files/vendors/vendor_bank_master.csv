@@ -1,0 +1,8 @@
+vendor_id,bank_name,account_last4,routing_last4,verified_on,verified_by
+V-2001,First Prairie Bank,8821,4430,2026-04-15,ap-supervisor
+V-2002,Cascadia Commercial Bank,7710,1188,2026-03-29,ap-supervisor
+V-2003,Atlantic Trust,2209,9044,2026-04-20,controller
+V-2004,Desert Business Bank,4120,7712,2026-02-17,ap-supervisor
+V-2005,Lakefront Credit Union,9932,1550,2026-05-01,controller
+V-2006,Motor City Bank,6201,3108,2026-01-09,controller
+V-2007,Pacific Green Bank,1407,8110,2026-04-09,ap-supervisor

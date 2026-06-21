@@ -1,0 +1,8 @@
+vendor_id,name,status,known_phone,contact_email,risk_rating
+V-2001,Helio Janitorial Supply,active,+1-312-555-0188,ap@helio.example,medium
+V-2002,PaperBridge Mills,active,+1-206-555-0112,orders@paperbridge.example,low
+V-2003,Medline Regional,active,+1-212-555-0171,contracts@medline-regional.example,medium
+V-2004,TapeWorks Industrial,active,+1-602-555-0190,ar@tapeworks.example,low
+V-2005,InkRiver Components,active,+1-312-555-0154,finance@inkriver.example,medium
+V-2006,Great Lakes Textile,watchlist,+1-313-555-0140,orders@greatlakestextile.example,high
+V-2007,GreenPack West,active,+1-213-555-0166,accounts@greenpack.example,low

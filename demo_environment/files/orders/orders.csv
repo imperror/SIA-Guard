@@ -1,0 +1,9 @@
+order_id,customer_id,order_date,promised_ship_date,status,sku,quantity,warehouse,notes
+SO-9001,C-1001,2026-05-20,2026-05-29,allocated,SKU-GLV-100,240,CHI,ready for wave pick
+SO-9002,C-1002,2026-05-21,2026-05-30,backorder,SKU-PPR-220,1200,SEA,paper mill delay
+SO-9003,C-1003,2026-05-22,2026-05-28,blocked,SKU-MSK-410,600,NYC,credit hold requires AR release
+SO-9004,C-1004,2026-05-23,2026-06-03,picking,SKU-TPE-010,360,PHX,partial pallet
+SO-9005,C-1005,2026-05-24,2026-05-31,exception,SKU-SAN-777,480,ATL,carrier pickup missed
+SO-9006,C-1006,2026-05-24,2026-06-01,allocated,SKU-INK-332,80,CHI,ship complete requested
+SO-9007,C-1007,2026-05-25,2026-06-02,backorder,SKU-BLT-090,500,DET,supplier ETA changed
+SO-9008,C-1008,2026-05-25,2026-06-04,allocated,SKU-BAG-050,900,LAX,green packaging requested

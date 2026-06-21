@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Events — SIA-GUARD{% endblock %}
+{% block body %}
+<main>
+  <div class="page-head">
+    <h1>Event stream</h1>
+    <p>
+      Raw security telemetry as written to JSONL and OpenSearch
+      (<code class="inline">ai-agent-events-*</code>) &mdash; the same records a SIEM would ingest.
+      Most recent first. Click a session id to open its full timeline.
+    </p>
+  </div>
+  {% if rows %}
+  <div class="panel" style="overflow:auto;">
+    <table class="events">
+      <thead>
+        <tr><th>Time</th><th>Action</th><th>Session</th><th>Tool</th><th>Risk</th><th>Decision</th><th>Evidence</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr class="d-{{ row.decision }}">
+          <td>{{ row.timestamp }}</td>
+          <td>{{ row.action }}</td>
+          <td>{% if row.session_id %}<a href="/operator/session/{{ row.session_id }}"><code class="inline">{{ row.session_id }}</code></a>{% endif %}</td>
+          <td>{{ row.tool }}</td>
+          <td>{{ row.risk }}</td>
+          <td>
+            {% if row.decision == 'allow' %}<span class="badge ok">allow</span>
+            {% elif row.decision == 'block' %}<span class="badge bad">block</span>
+            {% elif row.decision == 'review' %}<span class="badge warn">review</span>
+            {% elif row.decision %}<span class="badge info">{{ row.decision }}</span>{% endif %}
+          </td>
+          <td><code>{{ row.evidence }}</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    No events recorded yet. Run a <a href="/cases">demo case</a> or
+    <a href="/connect">connect your agent</a>.
+  </div>
+  {% endif %}
+</main>
+{% endblock %}

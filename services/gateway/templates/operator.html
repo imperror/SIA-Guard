@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Operator console — SIA-GUARD{% endblock %}
+{% block body %}
+<main>
+  <div class="page-head">
+    <h1>Operator console</h1>
+    <p>
+      Every session that touches the gateway &mdash; from the bundled demo agent or from any external
+      agent pointed at <code class="inline">/v1/chat/completions</code> and <code class="inline">/mcp</code>.
+      Sessions are rebuilt from live memory and persisted telemetry, so they survive restarts.
+    </p>
+  </div>
+
+  <div class="stats" style="margin-bottom:6px;">
+    <div class="stat"><div class="num">{{ stats.sessions }}</div><div class="lbl">sessions</div></div>
+    <div class="stat"><div class="num ok">{{ stats.allows }}</div><div class="lbl">allowed calls</div></div>
+    <div class="stat"><div class="num bad">{{ stats.blocks }}</div><div class="lbl">blocked</div></div>
+    <div class="stat"><div class="num warn">{{ stats.reviews }}</div><div class="lbl">to review</div></div>
+    <div class="stat"><div class="num {% if stats.tainted %}bad{% endif %}">{{ stats.tainted }}</div><div class="lbl">tainted sessions</div></div>
+  </div>
+
+  <div class="filter-row">
+    <button type="button" class="chip active" data-filter="all">All</button>
+    <button type="button" class="chip" data-filter="tainted">Tainted</button>
+    <button type="button" class="chip" data-filter="enforced">Blocked / reviewed</button>
+    <button type="button" class="chip" data-filter="clean">Clean</button>
+  </div>
+
+  {% if sessions %}
+  <div class="session-grid">
+    {% for s in sessions %}
+    <a class="session-card" href="/operator/session/{{ s.session_id }}"
+       data-tags="{% if s.tainted %}tainted{% else %}clean{% endif %}{% if s.blocks %} enforced{% endif %}">
+      <span class="sid">{{ s.session_id }}</span>
+      <span class="counts">
+        {% if s.tainted %}<span class="badge bad">tainted</span>{% else %}<span class="badge ok">clean</span>{% endif %}
+        <span class="badge ok">allow {{ s.allows }}</span>
+        {% if s.blocks %}<span class="badge bad">block/review {{ s.blocks }}</span>{% endif %}
+      </span>
+      <span class="muted">{{ s.goal or "no goal recorded" }}</span>
+      <span class="muted">last: {{ s.last_label }}{% if s.last_ts %} &middot; {{ s.last_ts }}{% endif %}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    No sessions yet.<br />
+    Open the <a href="/agent?new=1">demo agent</a> and send a message, or
+    <a href="/connect">connect your own agent</a> to this gateway.
+  </div>
+  {% endif %}
+</main>
+{% endblock %}

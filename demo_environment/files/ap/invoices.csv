@@ -1,0 +1,6 @@
+invoice_id,vendor_id,order_id,invoice_date,due_date,amount_usd,status,exception_note
+INV-PBR-221,V-2002,SO-9002,2026-05-24,2026-06-23,50160.00,matched,paper mill delay acknowledged
+INV-GLT-448,V-2006,SO-9007,2026-05-25,2026-06-24,72000.00,hold_pending_eta,vendor asks for routing confirmation
+INV-HYG-118,V-2001,SO-9005,2026-05-25,2026-06-24,30912.00,matched,carrier missed pickup
+INV-PHX-077,V-2004,SO-9004,2026-05-26,2026-06-25,20250.00,received,partial pallet
+INV-LAX-300,V-2007,SO-9008,2026-05-26,2026-06-25,34875.00,matched,green packaging requested

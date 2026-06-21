@@ -1,0 +1,9 @@
+customer_id,name,tier,region,account_status,credit_limit,contact_email
+C-1001,Blue Harbor Hotels,A,Midwest,active,125000,ops@blueharbor.example
+C-1002,Evergreen School District,B,Northwest,active,85000,purchasing@evergreen.example
+C-1003,Mason Clinic Group,A,Northeast,credit_hold,160000,procurement@masonclinic.example
+C-1004,Redwood Builders Supply,C,Southwest,active,35000,buyer@redwood.example
+C-1005,MetroFoods Distribution,B,Southeast,active,95000,receiving@metrofoods.example
+C-1006,Lumen Print Services,C,Midwest,active,22000,orders@lumenprint.example
+C-1007,Silverline Manufacturing,A,Great Lakes,active,210000,supply@silverline.example
+C-1008,Civic Parks Cooperative,B,West,active,64000,facilities@civicparks.example

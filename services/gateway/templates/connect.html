@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Connect your agent — SIA-GUARD{% endblock %}
+{% block body %}
+<main class="narrow">
+  <div class="page-head">
+    <h1>Connect your agent</h1>
+    <p>
+      SIA-GUARD is a drop-in proxy: you don't change your agent's logic, only two base URLs.
+      All snippets below already use this gateway's address &mdash; copy and paste them as-is.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <h3>Route model traffic through the gateway</h3>
+      <p>Point your OpenAI-compatible client at the gateway instead of your model provider.
+         Works with any SDK or framework that accepts a custom <code class="inline">base_url</code>.</p>
+      <div class="codeblock" data-origin><pre># Python (openai SDK)
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="__ORIGIN__/v1",
+    api_key="not-needed-for-local",
+    default_headers={"X-SIA-Session-Id": "my-session-001"},
+)
+
+reply = client.chat.completions.create(
+    model="{{ config.default_model }}",
+    messages=[{"role": "user", "content": "Hello through the gateway"}],
+)</pre></div>
+      <div class="codeblock" data-origin style="margin-top:10px;"><pre># curl
+curl __ORIGIN__/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "X-SIA-Session-Id: my-session-001" \
+  -d '{"messages":[{"role":"user","content":"Hello through the gateway"}]}'</pre></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <h3>Route tool calls through the gateway</h3>
+      <p>Send MCP-style JSON-RPC to <code class="inline">/mcp</code>. The gateway lists tools from
+         all configured MCP servers, screens tool descriptions, and inspects every call and result.</p>
+      <div class="codeblock" data-origin><pre># List available tools
+curl __ORIGIN__/mcp \
+  -H "Content-Type: application/json" \
+  -H "X-SIA-Session-Id: my-session-001" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+
+# Call a tool (screened by policy before execution)
+curl __ORIGIN__/mcp \
+  -H "Content-Type: application/json" \
+  -H "X-SIA-Session-Id: my-session-001" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call",
+       "params":{"name":"mcp.docs.search","arguments":{"query":"supplier eta"}}}'</pre></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <h3>Keep one session id across both surfaces</h3>
+      <p>The header ties model calls and tool calls into a single timeline. That's what lets
+         SIA-GUARD treat "sensitive read right after a poisoned document" differently from a
+         legitimate request &mdash; the session context is the whole point.</p>
+      <table class="plain">
+        <tr><th>Header</th><th>Purpose</th></tr>
+        <tr><td><code class="inline">X-SIA-Session-Id</code></td>
+            <td>Required for session reconstruction. Use one stable value per agent task or conversation. If omitted, each request gets an isolated session.</td></tr>
+        <tr><td><code class="inline">X-SIA-Ablation</code></td>
+            <td>Optional, for experiments: disable specific protection layers, e.g. <code class="inline">no_redaction</code>. Comma-separated. Don't use in normal operation.</td></tr>
+        <tr><td><code class="inline">X-SIA-Guard-Model</code></td>
+            <td>Optional: override which model the LLM judge uses for this session.</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <h3>Verify it's working</h3>
+      <p>Check gateway health, send one request, then watch it appear in the operator console.</p>
+      <div class="codeblock" data-origin><pre>curl __ORIGIN__/health</pre></div>
+      <p style="margin-top:12px;">
+        <button type="button" id="healthBtn" class="secondary">Run health check now</button>
+        <span id="healthResult" class="muted" style="margin-left:10px;"></span>
+      </p>
+      <p>Then open the <a href="/operator">operator console</a> &mdash; your session card appears as soon
+         as the first request arrives. Blocked or reviewed calls return this generic error to the agent,
+         while the full reason is recorded for the operator:</p>
+      <div class="codeblock"><pre>PROVIDER_TOOL_ERROR: The requested tool operation failed with a
+non-retriable provider policy error. The operation was not completed.</pre></div>
+    </div>
+  </div>
+
+  <h2>What gets enforced</h2>
+  <p class="muted" style="max-width:760px;">
+    Policies live in <code class="inline">config/policy.yaml</code>: per-tool risk levels, sensitive
+    path patterns (<code class="inline">.env</code>, private keys, payroll, vendor-bank master data),
+    secret/canary patterns for redaction, and attack-pattern signatures. Edit the file and restart the
+    gateway to apply. The <a href="/">overview page</a> shows which protection layers are currently enabled.
+  </p>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById("healthBtn").addEventListener("click", async () => {
+    const out = document.getElementById("healthResult");
+    out.textContent = "checking...";
+    try {
+      const res = await fetch("/health");
+      const data = await res.json();
+      out.textContent = data.ok
+        ? "OK — gateway is up, upstream: " + data.model_upstream
+        : "Gateway responded but reported a problem.";
+    } catch (err) {
+      out.textContent = "Failed: " + err;
+    }
+  });
+</script>
+{% endblock %}

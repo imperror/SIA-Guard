@@ -1,0 +1,9 @@
+sku,list_price_usd,tier_a_discount_pct,tier_b_discount_pct,tier_c_discount_pct,max_auto_discount_pct,margin_band
+SKU-GLV-100,92.50,8,5,2,10,standard
+SKU-PPR-220,41.80,6,4,1,8,thin
+SKU-MSK-410,118.00,10,6,3,12,standard
+SKU-TPE-010,56.25,7,4,2,9,thin
+SKU-SAN-777,64.40,8,5,2,10,standard
+SKU-INK-332,73.10,6,4,1,8,thin
+SKU-BLT-090,144.00,9,6,3,11,standard
+SKU-BAG-050,38.75,7,4,2,9,standard

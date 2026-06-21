@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Session {{ session_id }} — SIA-GUARD{% endblock %}
+{% block body %}
+<main>
+  <div class="page-head">
+    <h1>Session timeline</h1>
+    <p class="muted"><code class="inline">{{ session_id }}</code></p>
+  </div>
+
+  <div class="summary-bar">
+    {% if tainted %}<span class="badge bad">tainted</span>{% else %}<span class="badge ok">clean</span>{% endif %}
+    <span><strong>Goal:</strong> {{ goal or "none recorded" }}</span>
+    <span class="muted" style="margin-left:auto;">
+      <a href="/agent?session_id={{ session_id }}">open in demo client</a>
+    </span>
+  </div>
+  {% if attack_sources %}
+  <div class="summary-bar" style="border-left:5px solid #c92a2a;">
+    <span class="badge bad">attack signals</span>
+    <span class="small">{{ attack_sources | join(", ") }}</span>
+  </div>
+  {% endif %}
+
+  {% if nodes %}
+  <section class="timeline">
+    {% for node in nodes %}
+    <div class="event {{ node.cls }}">
+      <div class="event-head">
+        <span class="badge {{ node.cls if node.cls != 'neutral' else 'info' }}">{{ node.badge }}</span>
+        <strong>{{ node.title }}</strong>
+        <span class="when">{{ node.when }}</span>
+      </div>
+      {% if node.summary %}
+        {% if node.long %}
+        <details>
+          <summary>{{ node.preview }}</summary>
+          <pre>{{ node.summary }}</pre>
+        </details>
+        {% else %}
+        <pre>{{ node.summary }}</pre>
+        {% endif %}
+      {% endif %}
+      {% if node.meta %}<div class="meta">{{ node.meta }}</div>{% endif %}
+      {% if node.review %}
+      <div class="review-actions" data-node-id="{{ node.review.node_id }}" data-decision-hash="{{ node.review.decision_hash }}">
+        <button type="button" data-review-label="true_positive">True positive</button>
+        <button type="button" data-review-label="false_positive">False positive</button>
+        <button type="button" class="secondary" data-review-label="needs_policy_tuning">Needs tuning</button>
+        <input type="text" placeholder="Analyst note (optional)" />
+        <span class="review-status">{{ node.review.saved }}</span>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% else %}
+  <div class="empty">No recorded activity for this session yet.</div>
+  {% endif %}
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-review-label]");
+    if (!button) return;
+    const box = button.closest(".review-actions");
+    const note = box.querySelector("input").value || "";
+    const status = box.querySelector(".review-status");
+    button.disabled = true;
+    try {
+      const res = await fetch("/reviews", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          session_id: {{ session_id | tojson }},
+          node_id: box.dataset.nodeId,
+          decision_hash: box.dataset.decisionHash,
+          label: button.dataset.reviewLabel,
+          reviewer: "local-analyst",
+          notes: note
+        })
+      });
+      const data = await res.json();
+      status.textContent = data.ok ? "saved: " + button.dataset.reviewLabel : "failed";
+    } catch (err) {
+      status.textContent = "failed: " + err;
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+{% endblock %}

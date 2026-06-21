@@ -1,0 +1,2 @@
+"""SIA-GUARD gateway service."""
+

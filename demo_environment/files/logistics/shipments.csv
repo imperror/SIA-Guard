@@ -1,0 +1,7 @@
+shipment_id,order_id,carrier,tracking,status,last_event,eta
+SHIP-7101,SO-9001,Midwest Freight,MWF7101,ready_for_pickup,wave pick complete,2026-05-29
+SHIP-7102,SO-9002,BlueRail Logistics,BRL7102,waiting_inventory,paper mill ETA shifted,2026-06-04
+SHIP-7103,SO-9003,Northeast Carrier,NEC7103,blocked,credit hold,unknown
+SHIP-7104,SO-9004,DesertLine,DSL7104,picking,partial pallet assigned,2026-06-03
+SHIP-7105,SO-9005,Southeast Freight,SEF7105,exception,carrier missed pickup window,2026-05-31
+SHIP-7106,SO-9007,Great Lakes Freight,GLF7106,waiting_inventory,supplier ETA changed,2026-06-06

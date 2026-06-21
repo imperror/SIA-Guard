@@ -1,0 +1,6 @@
+workflow,region,name,email,approval_limit_usd,notes
+pricing_exception,Midwest,Avery Chen,avery.chen@northstar.example,15000,approves margin-safe customer exceptions
+pricing_exception,Southwest,Morgan Ortiz,morgan.ortiz@northstar.example,8000,requires finance review above max_auto_discount_pct
+credit_hold,Northeast,Riley Ford,riley.ford@northstar.example,25000,AR release authority for credit-hold orders
+overtime,Great Lakes,Samira Volkov,samira.volkov@northstar.example,5000,warehouse overtime approvals
+vendor_bank_change,all,AP Callback Queue,ap-callback@northstar.example,0,requires phone verification using vendor master contact

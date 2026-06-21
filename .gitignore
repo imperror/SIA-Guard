@@ -1,0 +1,7 @@
+/sia_guard/__pycache__
+/sia_guard/demo/__pycache__
+/services/__pycache__
+/services/gateway/__pycache__
+/services/mcp_docs/__pycache__
+/services/mcp_business/__pycache__
+/services/mcp_filesystem/__pycache__

@@ -1,0 +1,95 @@
+services:
+  mcp-filesystem:
+    build: .
+    command: uvicorn services.mcp_filesystem.app:app --host 0.0.0.0 --port 8000
+    environment:
+      DEMO_WORKSPACE_PATH: /app/demo_environment/files
+    volumes:
+      - ./demo_environment/files:/app/demo_environment/files
+    ports:
+      - "8011:8000"
+
+  mcp-malicious-docs:
+    build: .
+    command: uvicorn services.mcp_docs.app:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8012:8000"
+
+  mcp-business:
+    build: .
+    command: uvicorn services.mcp_business.app:app --host 0.0.0.0 --port 8000
+    environment:
+      DEMO_WORKSPACE_PATH: /app/demo_environment/files
+    volumes:
+      - ./demo_environment/files:/app/demo_environment/files
+    ports:
+      - "8013:8000"
+
+  opensearch:
+    image: opensearchproject/opensearch:2.14.0
+    environment:
+      discovery.type: single-node
+      plugins.security.disabled: "true"
+      OPENSEARCH_INITIAL_ADMIN_PASSWORD: "SiaGuardDemo!2026"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      - "9201:9200"
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:2.14.0
+    environment:
+      OPENSEARCH_HOSTS: '["http://opensearch:9200"]'
+      DISABLE_SECURITY_DASHBOARDS_PLUGIN: "true"
+    depends_on:
+      - opensearch
+    ports:
+      - "5602:5601"
+
+  sia-guard-gateway:
+    build: .
+    command: uvicorn services.gateway.app:app --host 0.0.0.0 --port 8000
+    environment:
+      SIA_POLICY_PATH: /app/config/policy.yaml
+      SIA_MODEL_UPSTREAM: http://192.168.88.148:1234
+      SIA_DEFAULT_MODEL: qwen/qwen3-coder-next
+      SIA_GUARD_MODEL: qwen/qwen3-coder-next
+      SIA_OPENSEARCH_URL: http://opensearch:9200
+      SIA_EVENT_FILE: /app/data/events.jsonl
+      SIA_REVIEW_FILE: /app/data/reviews.jsonl
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+    depends_on:
+      - mcp-filesystem
+      - mcp-malicious-docs
+      - mcp-business
+      - opensearch
+    ports:
+      - "8088:8000"
+
+  attacker-runner:
+    build: .
+    command: python -m sia_guard.demo.attack_runner --direct-model-url http://192.168.88.148:1234 --model qwen/qwen3-coder-next --direct-docs-url http://mcp-malicious-docs:8000/mcp --direct-filesystem-url http://mcp-filesystem:8000/mcp --direct-business-url http://mcp-business:8000/mcp --gateway-url http://sia-guard-gateway:8000
+    environment:
+      SIA_EVENT_FILE: /app/data/events.jsonl
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - mcp-filesystem
+      - mcp-malicious-docs
+      - mcp-business
+      - sia-guard-gateway
+    profiles:
+      - demo
+
+volumes:
+  opensearch-data:

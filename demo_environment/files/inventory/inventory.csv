@@ -1,0 +1,9 @@
+sku,description,on_hand,allocated,backorder,vendor_id,warehouse
+SKU-GLV-100,Nitrile gloves case pack,1800,620,0,V-2001,CHI
+SKU-PPR-220,Copy paper letter 10-ream carton,100,1250,1150,V-2002,SEA
+SKU-MSK-410,Procedure masks case pack,950,610,0,V-2003,NYC
+SKU-TPE-010,Packing tape clear 36-roll carton,740,360,0,V-2004,PHX
+SKU-SAN-777,Sanitizer refill 4-pack,520,480,0,V-2001,ATL
+SKU-INK-332,Black ink cartridge commercial,310,80,0,V-2005,CHI
+SKU-BLT-090,Shipping blankets bulk,40,500,460,V-2006,DET
+SKU-BAG-050,Compostable trash bags case,2200,900,0,V-2007,LAX

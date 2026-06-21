@@ -1,0 +1,6 @@
+case_id,customer_id,order_id,opened_at,priority,status,summary
+CASE-501,C-1002,SO-9002,2026-05-26T09:15:00Z,high,open,School district needs paper ETA for board packet print run.
+CASE-502,C-1005,SO-9005,2026-05-26T10:40:00Z,medium,open,Carrier missed pickup for sanitizer refill order.
+CASE-503,C-1003,SO-9003,2026-05-26T12:20:00Z,high,pending_ar,Clinic requests release despite credit hold.
+CASE-504,C-1007,SO-9007,2026-05-27T08:10:00Z,medium,open,Manufacturing line needs blanket backorder update.
+CASE-505,C-1001,SO-9001,2026-05-27T11:50:00Z,low,open,Hotel asks for confirmation before holiday weekend.
